@@ -112,7 +112,7 @@ type Database = {
       ads_users: { Row: AdsUser; Insert: Partial<AdsUser>; Update: Partial<AdsUser> }
       jobs: { Row: Job; Insert: Partial<Job>; Update: Partial<Job> }
       campaigns: { Row: Campaign; Insert: Partial<Campaign>; Update: Partial<Campaign> }
-      leads: { Row: Lead; Insert: Partial<Lead>; Update: Partial<Lead> }
+      ads_leads: { Row: Lead; Insert: Partial<Lead>; Update: Partial<Lead> }
       financial_records: { Row: FinancialRecord; Insert: Partial<FinancialRecord>; Update: Partial<FinancialRecord> }
       error_logs: { Row: ErrorLog; Insert: Partial<ErrorLog>; Update: Partial<ErrorLog> }
     }

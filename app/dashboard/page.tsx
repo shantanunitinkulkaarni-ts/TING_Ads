@@ -46,7 +46,7 @@ export default function DashboardPage() {
         setCampaigns(campaignData || [])
         
         const { data: leadData } = await supabase
-          .from('leads')
+          .from('ads_leads')
           .select('*')
           .eq('user_id', authUser.id)
           .order('created_at', { ascending: false })
