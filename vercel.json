@@ -2,8 +2,12 @@
   "regions": ["hnd1"],
   "crons": [
     {
-      "path": "/api/cron",
-      "schedule": "0 9 * * *"
+      "path": "/api/cron/jobs",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/insights",
+      "schedule": "0 */4 * * *"
     }
   ]
 }
