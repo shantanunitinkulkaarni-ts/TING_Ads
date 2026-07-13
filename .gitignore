@@ -36,3 +36,6 @@ tsconfig.tsbuildinfo
 
 # Phase 1 cleanup backups (safe to delete once app is verified working)
 _cleanup_backup/
+
+.vercel
+.env*

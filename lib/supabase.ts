@@ -109,12 +109,28 @@ export type ErrorLog = {
 type Database = {
   public: {
     Tables: {
+      // Ads tool tables
       ads_users: { Row: AdsUser; Insert: Partial<AdsUser>; Update: Partial<AdsUser> }
       jobs: { Row: Job; Insert: Partial<Job>; Update: Partial<Job> }
       campaigns: { Row: Campaign; Insert: Partial<Campaign>; Update: Partial<Campaign> }
       ads_leads: { Row: Lead; Insert: Partial<Lead>; Update: Partial<Lead> }
       financial_records: { Row: FinancialRecord; Insert: Partial<FinancialRecord>; Update: Partial<FinancialRecord> }
       error_logs: { Row: ErrorLog; Insert: Partial<ErrorLog>; Update: Partial<ErrorLog> }
+      // WhatsApp bot tables (T3-gated, paused — kept for type safety)
+      agents: { Row: any; Insert: any; Update: any }
+      leads: { Row: any; Insert: any; Update: any }
+      properties: { Row: any; Insert: any; Update: any }
+      appointments: { Row: any; Insert: any; Update: any }
+      messages: { Row: any; Insert: any; Update: any }
+      activity_log: { Row: any; Insert: any; Update: any }
+      knowledge_gaps: { Row: any; Insert: any; Update: any }
+      team_members: { Row: any; Insert: any; Update: any }
+      superadmins: { Row: any; Insert: any; Update: any }
+      support_tickets: { Row: any; Insert: any; Update: any }
+      support_chat_logs: { Row: any; Insert: any; Update: any }
+      wa_transactions: { Row: any; Insert: any; Update: any }
+      subscription_events: { Row: any; Insert: any; Update: any }
+      demo_rate_limits: { Row: any; Insert: any; Update: any }
     }
     Views: Record<string, any>
     Functions: {
