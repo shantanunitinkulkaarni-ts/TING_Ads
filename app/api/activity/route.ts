@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     const access = await requireAgentAccess(body.agent_id)
     if ('error' in access) return access.error
 
-    const safeBody = pickFields(body, CREATE_FIELDS)
+    const safeBody = pickFields(body, CREATE_FIELDS) as any
     const { data, error } = await supabaseAdmin
       .from('activity_log')
       .insert(safeBody)
