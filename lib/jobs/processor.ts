@@ -114,11 +114,7 @@ async function handlePublishCampaign(
   const businessId = user.meta_business_id
   const pageId = user.meta_page_id
   
-  const campaign = await createCampaign(accessToken, businessId, {
-    name: payload.campaignData.name,
-    objective: payload.campaignData.objective,
-    ...payload.campaignData
-  } as any)
+  const campaign = await createCampaign(accessToken, businessId, payload.campaignData as any)
   
   await supabase
     .from('campaigns')

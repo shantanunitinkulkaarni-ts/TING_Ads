@@ -4,8 +4,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { verifyWebhookSignature } from '@/lib/razorpay'
 
+const APP_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ads.convorian.in'
+
 // Razorpay subscription webhook. Configure in Razorpay Dashboard → Settings →
-// Webhooks with URL https://convorian.in/api/razorpay-webhook and the events:
+// Webhooks with URL `${NEXT_PUBLIC_SITE_URL}/api/razorpay-webhook` and the events:
 //   subscription.activated, subscription.charged, subscription.pending,
 //   subscription.halted, subscription.cancelled, subscription.completed
 // Set the webhook secret to match RAZORPAY_WEBHOOK_SECRET in Vercel.
@@ -129,7 +131,7 @@ export async function POST(request: NextRequest) {
       if (agent?.email) {
         const amt = payment?.amount ? payment.amount / 100 : 999
         const { sendEmail } = await import('@/lib/email')
-        const receiptUrl = `https://convorian.in/api/subscription/receipt?agent_id=${agentId}&event_id=${chargeEventId}`
+        const receiptUrl = `${APP_URL}/api/subscription/receipt?agent_id=${agentId}&event_id=${chargeEventId}`
         await sendEmail({
           to: agent.email,
           subject: `Payment receipt — ₹${amt} TING subscription`,

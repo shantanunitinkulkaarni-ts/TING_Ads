@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createOrder } from '@/lib/billing/razorpay'
+import { getAuthContext } from '@/lib/apiAuth'
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = await req.json()
+    const auth = await getAuthContext()
+    if ('error' in auth) return auth.error
     
-    if (!userId) {
-      return NextResponse.json({ error: 'userId required' }, { status: 400 })
-    }
-    
-    const order = await createOrder(userId)
+    const order = await createOrder(auth.user.id)
     
     return NextResponse.json({
       success: true,

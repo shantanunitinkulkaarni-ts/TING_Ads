@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSupabaseAdmin } from '@/lib/supabase'
+import { getSupabaseAdmin, type Campaign } from '@/lib/supabase'
 import { createHmac } from 'crypto'
 
 const META_APP_SECRET = process.env.META_APP_SECRET!
@@ -77,7 +77,7 @@ async function handleLeadgen(value: any) {
   const emailField = fields.find((f: any) => f.name === 'email')
   
   await supabase
-    .from('leads')
+    .from('ads_leads')
     .insert({
       campaign_id: campaign.id,
       user_id: campaign.user_id,
@@ -101,7 +101,7 @@ async function handleCampaignStatus(value: any) {
   
   if (!campaignId || !status) return
   
-  const statusMap: Record<string, string> = {
+  const statusMap: Record<string, Campaign['status']> = {
     'ACTIVE': 'active',
     'PAUSED': 'paused',
     'COMPLETED': 'completed',

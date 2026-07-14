@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 
 // Public, indexable pages only. App/auth pages are intentionally excluded.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = 'https://convorian.in'
+  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://ads.convorian.in'
   const now = new Date()
   const routes = ['', '/help', '/privacy-policy', '/terms-of-service', '/refund-policy', '/login']
   return routes.map(path => ({

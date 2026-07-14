@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { chatWithGLM, generateInitialMessage } from '@/lib/chat/glm-chat'
+import { getAuthContext, forbidden } from '@/lib/apiAuth'
 
 export async function POST(req: NextRequest) {
   try {
     const supabase = getSupabaseAdmin()
-    const { userId, message, isStart } = await req.json()
+    const auth = await getAuthContext()
+    if ('error' in auth) return auth.error
+
+    const { userId: requestedUserId, message, isStart } = await req.json()
+    if (requestedUserId && requestedUserId !== auth.user.id && !auth.isSuperadmin) {
+      return forbidden()
+    }
+    const userId = auth.isSuperadmin && requestedUserId ? requestedUserId : auth.user.id
     
     if (!userId) {
       return NextResponse.json({ error: 'userId required' }, { status: 400 })
@@ -52,8 +60,8 @@ export async function POST(req: NextRequest) {
       .single()
     
     const draft = {
-      name: user?.business_name,
-      objective: 'lead_generation'
+      name: user?.business_name || undefined,
+      objective: 'lead_generation' as const
     }
     
     const response = await chatWithGLM(messages, draft)
@@ -75,7 +83,14 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   try {
     const supabase = getSupabaseAdmin()
-    const userId = req.nextUrl.searchParams.get('userId')
+    const auth = await getAuthContext()
+    if ('error' in auth) return auth.error
+
+    const requestedUserId = req.nextUrl.searchParams.get('userId')
+    if (requestedUserId && requestedUserId !== auth.user.id && !auth.isSuperadmin) {
+      return forbidden()
+    }
+    const userId = auth.isSuperadmin && requestedUserId ? requestedUserId : auth.user.id
     
     if (!userId) {
       return NextResponse.json({ error: 'userId required' }, { status: 400 })

@@ -8,6 +8,7 @@ import { checkRateLimit } from '@/lib/rateLimit'
 // number activated on Meta (concierge onboarding, pre-self-serve). Public —
 // called from the onboarding flow; only sends a team email, no data exposure.
 const ALERT_TO = process.env.FOUNDER_ALERT_EMAIL || 'support@convorian.in'
+const APP_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ads.convorian.in'
 
 // Public + fires real emails → cap per IP so it can't be turned into a mail
 // cannon against our team inbox (which would also wreck sender reputation).
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
           <tr><td><strong>WhatsApp</strong></td><td>&nbsp;${phone}</td></tr>
           <tr><td><strong>Email</strong></td><td>&nbsp;${email}</td></tr>
         </table>
-        <p><strong>Action:</strong> connect this agency's WhatsApp via Meta embedded signup in <a href="https://convorian.in/admin">/admin</a>.</p>`,
+        <p><strong>Action:</strong> review this signup in <a href="${APP_URL}/admin">/admin</a>.</p>`,
     })
     return NextResponse.json({ ok: true })
   } catch (e: any) {

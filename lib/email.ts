@@ -85,7 +85,7 @@ export async function sendEmail({ to, subject, html, replyTo }: SendEmailArgs): 
 
 // ── Reusable building blocks ───────────────────────────────────────────────
 
-const APP_URL = 'https://convorian.in'
+const APP_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ads.convorian.in'
 
 /** Primary CTA button. */
 function button(label: string, href: string): string {
@@ -138,7 +138,7 @@ function layout(opts: { preheader?: string; body: string }): string {
             <strong style="color:${THEME.ink};">TING</strong> — your AI WhatsApp assistant for real estate.
           </p>
           <p style="margin:0;color:${THEME.faint};font-size:12px;line-height:1.5;">
-            <a href="${APP_URL}" style="color:${THEME.accent};text-decoration:none;">convorian.in</a>
+            <a href="${APP_URL}" style="color:${THEME.accent};text-decoration:none;">ads.convorian.in</a>
             &nbsp;·&nbsp; Questions? Reply to this email.
             <br/>You're receiving this because you have a TING account.
           </p>

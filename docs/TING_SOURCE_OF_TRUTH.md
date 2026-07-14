@@ -2,6 +2,8 @@
 
 > **Master documentation for TING, the AI-powered WhatsApp assistant SaaS for Indian real-estate agents**
 >
+> **Pivot note (2026-07-14):** This document describes the inherited WhatsApp assistant product. The current product direction for this repo is the TING Ads Tool; use `docs/ARCHITECTURE.md` and the README as the ads-pivot references.
+>
 > Last updated: 2026-07-11
 > Version: 1.0 (Consolidated Single Source of Truth)
 

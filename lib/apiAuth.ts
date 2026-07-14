@@ -76,6 +76,14 @@ export async function requireAgentAccess(agentId: string): Promise<AuthResult | 
   return auth
 }
 
+export async function requireAdsUserAccess(userId: string): Promise<AuthResult | { error: NextResponse }> {
+  const auth = await getAuthContext()
+  if ('error' in auth) return auth
+  if (auth.isSuperadmin) return auth
+  if (auth.user.id !== userId) return { error: forbidden() }
+  return auth
+}
+
 export async function getLeadAgentId(leadId: string): Promise<string | null> {
   const { data } = await supabaseAdmin
     .from('leads')

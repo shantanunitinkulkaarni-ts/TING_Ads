@@ -8,6 +8,7 @@ const nextConfig = {
       allowedOrigins: [
         'localhost:3000',
         'localhost:3003',
+        'ads.convorian.in',
         'convorian.in',
         'www.convorian.in',
         '*.awsapprunner.com',

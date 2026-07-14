@@ -1,8 +1,19 @@
 ﻿'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getSupabase } from '@/lib/supabase'
+
+export type Screen =
+  | 'overview'
+  | 'inbox'
+  | 'leads'
+  | 'properties'
+  | 'appointments'
+  | 'analytics'
+  | 'knowledge_gaps'
+  | 'balance'
+  | 'settings'
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -13,11 +24,7 @@ export default function DashboardPage() {
   const [leads, setLeads] = useState<any[]>([])
   const [stats, setStats] = useState({ total: 0, active: 0, leads: 0, spend: 0 })
 
-  useEffect(() => {
-    loadDashboard()
-  }, [])
-
-  async function loadDashboard() {
+  const loadDashboard = useCallback(async () => {
     try {
       const supabase = getSupabase()
       const { data: { user: authUser } } = await supabase.auth.getUser()
@@ -71,18 +78,16 @@ export default function DashboardPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [router])
+
+  useEffect(() => {
+    loadDashboard()
+  }, [loadDashboard])
 
   async function connectMeta() {
-    const supabase = getSupabase()
-    const { data: { user: authUser } } = await supabase.auth.getUser()
-    
-    if (!authUser) return
-    
     const response = await fetch('/api/meta/connect', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId: authUser.id })
+      headers: { 'Content-Type': 'application/json' }
     })
     
     const { authUrl } = await response.json()

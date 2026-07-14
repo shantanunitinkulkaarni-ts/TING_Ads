@@ -106,37 +106,47 @@ export type ErrorLog = {
   created_at: string
 }
 
+type DbTable<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
+  Row: Row
+  Insert: Insert
+  Update: Update
+  Relationships: []
+}
+
 type Database = {
   public: {
     Tables: {
       // Ads tool tables
-      ads_users: { Row: AdsUser; Insert: Partial<AdsUser>; Update: Partial<AdsUser> }
-      jobs: { Row: Job; Insert: Partial<Job>; Update: Partial<Job> }
-      campaigns: { Row: Campaign; Insert: Partial<Campaign>; Update: Partial<Campaign> }
-      ads_leads: { Row: Lead; Insert: Partial<Lead>; Update: Partial<Lead> }
-      financial_records: { Row: FinancialRecord; Insert: Partial<FinancialRecord>; Update: Partial<FinancialRecord> }
-      error_logs: { Row: ErrorLog; Insert: Partial<ErrorLog>; Update: Partial<ErrorLog> }
+      ads_users: DbTable<AdsUser>
+      jobs: DbTable<Job>
+      campaigns: DbTable<Campaign>
+      ads_leads: DbTable<Lead>
+      financial_records: DbTable<FinancialRecord>
+      error_logs: DbTable<ErrorLog>
       // WhatsApp bot tables (T3-gated, paused — kept for type safety)
-      agents: { Row: any; Insert: any; Update: any }
-      leads: { Row: any; Insert: any; Update: any }
-      properties: { Row: any; Insert: any; Update: any }
-      appointments: { Row: any; Insert: any; Update: any }
-      messages: { Row: any; Insert: any; Update: any }
-      activity_log: { Row: any; Insert: any; Update: any }
-      knowledge_gaps: { Row: any; Insert: any; Update: any }
-      team_members: { Row: any; Insert: any; Update: any }
-      superadmins: { Row: any; Insert: any; Update: any }
-      support_tickets: { Row: any; Insert: any; Update: any }
-      support_chat_logs: { Row: any; Insert: any; Update: any }
-      wa_transactions: { Row: any; Insert: any; Update: any }
-      subscription_events: { Row: any; Insert: any; Update: any }
-      demo_rate_limits: { Row: any; Insert: any; Update: any }
+      agents: DbTable<any, any, any>
+      leads: DbTable<any, any, any>
+      properties: DbTable<any, any, any>
+      appointments: DbTable<any, any, any>
+      messages: DbTable<any, any, any>
+      activity_log: DbTable<any, any, any>
+      knowledge_gaps: DbTable<any, any, any>
+      team_members: DbTable<any, any, any>
+      superadmins: DbTable<any, any, any>
+      support_tickets: DbTable<any, any, any>
+      support_chat_logs: DbTable<any, any, any>
+      wa_transactions: DbTable<any, any, any>
+      subscription_events: DbTable<any, any, any>
+      demo_rate_limits: DbTable<any, any, any>
+      chat_history: DbTable<any, any, any>
     }
     Views: Record<string, any>
     Functions: {
       cleanup_expired_data: { Args: {}; Returns: void }
       get_user_stats: { Args: { p_user_id: string }; Returns: Record<string, any> }
       check_trial_expired: { Args: { p_user_id: string }; Returns: boolean }
+      increment_messages_used: { Args: { p_agent_id: string; p_amount: number }; Returns: void }
+      increment_campaign_leads: { Args: { campaign_id: string }; Returns: void }
     }
   }
 }

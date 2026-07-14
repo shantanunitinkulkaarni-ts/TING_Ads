@@ -55,6 +55,18 @@ export async function verifyPayment(
   }
   
   const supabase = getSupabaseAdmin()
+
+  const { data: orderRecord } = await supabase
+    .from('financial_records')
+    .select('id')
+    .eq('razorpay_order_id', orderId)
+    .eq('user_id', userId)
+    .eq('payment_status', 'pending')
+    .maybeSingle()
+
+  if (!orderRecord) {
+    return false
+  }
   
   const payment = await razorpay.payments.fetch(paymentId)
   
@@ -75,6 +87,7 @@ export async function verifyPayment(
       invoice_id: `INV-${Date.now()}`
     })
     .eq('razorpay_order_id', orderId)
+    .eq('user_id', userId)
   
   await supabase
     .from('ads_users')

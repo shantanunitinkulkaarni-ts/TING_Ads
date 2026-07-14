@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getMetaOAuthUrl } from '@/lib/meta/oauth'
+import { createMetaOAuthState, getMetaOAuthUrl } from '@/lib/meta/oauth'
+import { getAuthContext } from '@/lib/apiAuth'
+import { getSupabaseAdmin } from '@/lib/supabase'
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = await req.json()
+    const auth = await getAuthContext()
+    if ('error' in auth) return auth.error
     
-    if (!userId) {
-      return NextResponse.json({ error: 'userId required' }, { status: 400 })
-    }
-    
-    const authUrl = getMetaOAuthUrl(userId)
+    const authUrl = getMetaOAuthUrl(createMetaOAuthState(auth.user.id))
     
     return NextResponse.json({ authUrl })
   } catch (err) {
@@ -20,9 +19,9 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const { userId } = await req.json()
-    
-    const supabase = require('@/lib/supabase').getSupabaseAdmin()
+    const auth = await getAuthContext()
+    if ('error' in auth) return auth.error
+    const supabase = getSupabaseAdmin()
     
     await supabase
       .from('ads_users')
@@ -33,7 +32,7 @@ export async function DELETE(req: NextRequest) {
         meta_page_id: null,
         meta_waba_id: null
       })
-      .eq('id', userId)
+      .eq('id', auth.user.id)
     
     return NextResponse.json({ success: true })
   } catch (err) {

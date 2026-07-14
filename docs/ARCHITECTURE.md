@@ -7,7 +7,7 @@ Self-serve Meta ads management for Indian SMBs. Chat-guided, lead-focused, agenc
 
 | Component | Technology |
 |-----------|------------|
-| Frontend | Next.js 15 + TypeScript |
+| Frontend | Next.js 14 + TypeScript |
 | UI | shadcn/ui + Tailwind |
 | Backend | Next.js API Routes |
 | Database | Supabase PostgreSQL |

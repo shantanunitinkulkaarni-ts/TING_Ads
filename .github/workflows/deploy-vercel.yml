@@ -80,7 +80,13 @@ jobs:
         run: vercel build --prod --token=${{ env.VERCEL_TOKEN }}
 
       - name: Deploy to Vercel
-        run: vercel deploy --prod --token=${{ env.VERCEL_TOKEN }} --message="Deploy from GitHub Actions"
+        id: deploy
+        run: |
+          DEPLOYMENT_URL=$(vercel deploy --prebuilt --prod --token=${{ env.VERCEL_TOKEN }})
+          echo "deployment_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Alias production domain
+        run: vercel alias set "${{ steps.deploy.outputs.deployment_url }}" ads.convorian.in --token=${{ env.VERCEL_TOKEN }}
 
       - name: Deploy URL
-        run: echo "✅ Deployed to Vercel"
+        run: echo "Deployed ${{ steps.deploy.outputs.deployment_url }} to https://ads.convorian.in"

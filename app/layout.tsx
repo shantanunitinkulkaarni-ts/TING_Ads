@@ -1,21 +1,21 @@
 import type { Metadata } from 'next'
 
-const SITE_URL = 'https://convorian.in'
-const TITLE = 'TING — AI WhatsApp Sales Engine for Real Estate'
-const DESCRIPTION = 'TING is an AI-powered WhatsApp automation platform that helps real estate agents in India answer, qualify, and nurture leads 24/7 — booking site visits and closing deals on autopilot.'
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ads.convorian.in'
+const TITLE = 'TING Ads — Self-Serve Meta Ads for Indian SMBs'
+const DESCRIPTION = 'TING Ads helps Indian SMBs create, launch, and track Meta lead-generation campaigns with a guided AI workflow.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: '%s | TING' },
   description: DESCRIPTION,
-  keywords: ['WhatsApp CRM India', 'real estate AI assistant', 'lead nurturing WhatsApp', 'AI sales assistant real estate', 'India real estate software', 'TING', 'WhatsApp bot real estate', 'site visit booking AI'],
+  keywords: ['Meta ads India', 'Facebook ads for SMBs', 'lead generation ads India', 'AI ads assistant', 'TING Ads', 'small business ads India'],
   authors: [{ name: 'TING', url: SITE_URL }],
   creator: 'Convorian',
   publisher: 'Convorian',
   category: 'Technology',
   openGraph: {
     title: TITLE,
-    description: 'Answer, qualify, and nurture every WhatsApp lead 24/7. Book site visits and close deals on autopilot.',
+    description: DESCRIPTION,
     url: SITE_URL,
     siteName: 'TING',
     type: 'website',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
-    description: 'Answer, qualify, and nurture every WhatsApp lead 24/7. Book site visits and close deals on autopilot.',
+    description: DESCRIPTION,
     site: '@convorian',
     creator: '@convorian',
   },
@@ -41,13 +41,13 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'TING',
-  url: 'https://convorian.in',
-  description: 'AI-powered WhatsApp automation platform for real estate agents in India. Answers, qualifies, and nurtures leads 24/7, booking site visits on autopilot.',
+  url: SITE_URL,
+  description: DESCRIPTION,
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web, WhatsApp',
   offers: {
     '@type': 'Offer',
-    price: '999',
+    price: '1499',
     priceCurrency: 'INR',
     priceValidUntil: '2027-12-31',
     availability: 'https://schema.org/InStock',
@@ -55,10 +55,10 @@ const jsonLd = {
   provider: {
     '@type': 'Organization',
     name: 'Convorian',
-    url: 'https://convorian.in',
+    url: SITE_URL,
     contactPoint: { '@type': 'ContactPoint', email: 'support@convorian.in', contactType: 'customer support' },
   },
-  audience: { '@type': 'Audience', audienceType: 'Real estate agents in India' },
+  audience: { '@type': 'Audience', audienceType: 'Indian SMB owners and operators' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

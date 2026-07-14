@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { requireAgentAccess } from '@/lib/apiAuth'
 
+const APP_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ads.convorian.in'
+
 // Renders a branded, printable payment receipt for a single subscription charge.
 // Opened in a new browser tab (carries the auth cookie); the user prints or
 // "Save as PDF" from the browser — no server-side PDF dependency.
@@ -178,7 +180,7 @@ export async function GET(request: NextRequest) {
       </div>
     </div>
     <div class="foot">
-      Convorian · TING is a product of Convorian · <a href="https://convorian.in">convorian.in</a> · Questions? <a href="mailto:support@convorian.in">support@convorian.in</a>
+      Convorian · TING is a product of Convorian · <a href="${esc(APP_URL)}">ads.convorian.in</a> · Questions? <a href="mailto:support@convorian.in">support@convorian.in</a>
     </div>
   </div>
   <div class="actions">

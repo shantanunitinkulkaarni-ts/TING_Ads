@@ -1,5 +1,6 @@
 const META_API_VERSION = 'v19.0'
 const META_API_BASE = `https://graph.facebook.com/${META_API_VERSION}`
+const APP_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ads.convorian.in'
 
 export interface CampaignDraft {
   name: string
@@ -112,7 +113,7 @@ export async function createAdCreative(
       object_story_spec: {
         link_data: {
           image_url: draft.creative.image_url,
-          link: 'https://ting-ads.app',
+          link: APP_URL,
           message: draft.creative.primary_text,
           name: draft.creative.headline,
           description: draft.creative.description || '',

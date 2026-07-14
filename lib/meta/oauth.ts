@@ -1,6 +1,10 @@
+import crypto from 'crypto'
+
 const META_APP_ID = process.env.META_APP_ID!
 const META_APP_SECRET = process.env.META_APP_SECRET!
-const META_REDIRECT_URI = process.env.META_REDIRECT_URI || `${process.env.NEXT_PUBLIC_SITE_URL}/api/meta/callback`
+const APP_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ads.convorian.in'
+const META_REDIRECT_URI = process.env.META_REDIRECT_URI || `${APP_URL}/api/meta/callback`
+const META_STATE_TTL_MS = 10 * 60 * 1000
 
 const META_SCOPES = [
   'ads_management',
@@ -34,6 +38,53 @@ export interface MetaBusinessAccounts {
     name: string
     owner_id: string
   }>
+}
+
+function base64Url(input: string | Buffer): string {
+  return Buffer.from(input).toString('base64url')
+}
+
+function metaStateSecret(): string {
+  const secret = process.env.META_OAUTH_STATE_SECRET || META_APP_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!secret) throw new Error('Meta OAuth state secret missing')
+  return secret
+}
+
+export function createMetaOAuthState(userId: string): string {
+  const payload = base64Url(JSON.stringify({
+    userId,
+    exp: Date.now() + META_STATE_TTL_MS,
+    nonce: crypto.randomBytes(16).toString('hex'),
+  }))
+  const sig = crypto
+    .createHmac('sha256', metaStateSecret())
+    .update(payload)
+    .digest('base64url')
+
+  return `${payload}.${sig}`
+}
+
+export function verifyMetaOAuthState(state: string): string {
+  const [payload, sig] = state.split('.')
+  if (!payload || !sig) throw new Error('Invalid OAuth state')
+
+  const expected = crypto
+    .createHmac('sha256', metaStateSecret())
+    .update(payload)
+    .digest('base64url')
+
+  const sigBuf = Buffer.from(sig)
+  const expectedBuf = Buffer.from(expected)
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    throw new Error('Invalid OAuth state signature')
+  }
+
+  const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { userId?: string; exp?: number }
+  if (!parsed.userId || !parsed.exp || parsed.exp < Date.now()) {
+    throw new Error('Expired OAuth state')
+  }
+
+  return parsed.userId
 }
 
 export function getMetaOAuthUrl(state: string): string {

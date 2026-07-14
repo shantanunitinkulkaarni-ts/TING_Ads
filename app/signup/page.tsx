@@ -101,7 +101,7 @@ export default function SignupPage() {
           email: user.email,
           phone: phone || null,
           business_name: businessName,
-          business_type: businessType,
+          business_type: businessType as 'salon' | 'coaching' | 'real_estate' | 'restaurant' | 'retail' | 'clinic' | 'other',
           pin_hash: pinHash,
           consent_given: true,
           consent_date: new Date().toISOString(),

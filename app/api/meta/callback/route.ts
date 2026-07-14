@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
-import { exchangeMetaCode, getLongLivedToken, getMetaUserPages, getMetaBusinessAccounts } from '@/lib/meta/oauth'
+import { exchangeMetaCode, getLongLivedToken, getMetaUserPages, getMetaBusinessAccounts, verifyMetaOAuthState } from '@/lib/meta/oauth'
+import { getAuthContext } from '@/lib/apiAuth'
 
 export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams
@@ -19,7 +20,20 @@ export async function GET(req: NextRequest) {
   try {
     const supabase = getSupabaseAdmin()
     
-    const userId = state
+    let userId: string
+    try {
+      userId = verifyMetaOAuthState(state)
+    } catch {
+      return NextResponse.redirect(new URL('/dashboard?error=invalid_meta_state', req.url))
+    }
+
+    const auth = await getAuthContext()
+    if ('error' in auth) {
+      return NextResponse.redirect(new URL('/login?error=auth_required', req.url))
+    }
+    if (!auth.isSuperadmin && auth.user.id !== userId) {
+      return NextResponse.redirect(new URL('/dashboard?error=meta_state_mismatch', req.url))
+    }
     
     const { data: user } = await supabase
       .from('ads_users')

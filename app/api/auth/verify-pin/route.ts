@@ -1,13 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
+import { getAuthContext } from '@/lib/apiAuth'
+import { checkRateLimit } from '@/lib/rateLimit'
 
 export async function POST(req: NextRequest) {
   try {
     const supabase = getSupabaseAdmin()
-    const { pin, userId } = await req.json()
+    const auth = await getAuthContext()
+    if ('error' in auth) return auth.error
+
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+      || req.headers.get('x-real-ip')
+      || 'unknown'
+    const limit = checkRateLimit(`ads-pin:${auth.user.id}:${ip}`, 10, 60_000)
+    if (!limit.allowed) {
+      return NextResponse.json({ error: 'Too many PIN attempts. Please try again in a minute.' }, { status: 429 })
+    }
+
+    const { pin } = await req.json()
     
-    if (!pin || !userId) {
-      return NextResponse.json({ error: 'PIN and userId required' }, { status: 400 })
+    if (!pin) {
+      return NextResponse.json({ error: 'PIN required' }, { status: 400 })
     }
     
     if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
@@ -19,7 +32,7 @@ export async function POST(req: NextRequest) {
     const { data: user, error } = await supabase
       .from('ads_users')
       .select('id, pin_hash')
-      .eq('id', userId)
+      .eq('id', auth.user.id)
       .single()
     
     if (error || !user) {

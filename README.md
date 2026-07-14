@@ -1,34 +1,42 @@
-# TING
+# TING Ads Tool
 
-AI WhatsApp assistant SaaS for Indian real-estate agents.
+Self-serve Meta ads management for Indian SMBs.
 
-Live: https://convorian.in
+This repo is the ads pivot. The codebase still contains the earlier TING / LeadNest WhatsApp real-estate assistant modules, but new product work should treat the ads flow as the primary app surface unless a task explicitly says otherwise.
 
-## Stack
+## Current Stack
 
 - Next.js 14 + React + TypeScript
-- Supabase Postgres
-- Groq primary LLM with GLM fallback
-- Meta Cloud API for WhatsApp
-- Razorpay for payments
-- Vercel for hosting
+- Supabase Postgres and Supabase Auth
+- Meta Graph API / OAuth for ads account connection
+- GLM chat flow for guided campaign creation
+- Razorpay for billing
+- Vercel for hosting and cron
+- Playwright for tests
 
-## Documentation
+## Important Paths
 
-Full project documentation lives in [docs/TING_SOURCE_OF_TRUTH.md](docs/TING_SOURCE_OF_TRUTH.md).
+- `app/page.tsx` - public landing page
+- `app/dashboard/page.tsx` - ads dashboard
+- `app/api/chat/route.ts` - guided campaign chat
+- `app/api/meta/*` - Meta OAuth connection
+- `app/api/billing/*` - Razorpay billing
+- `lib/jobs/processor.ts` - async campaign job processing
+- `docs/ARCHITECTURE.md` - ads MVP architecture
+- `docs/TING_SOURCE_OF_TRUTH.md` - legacy WhatsApp assistant source of truth
 
-## Quick Start
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Scripts
+## Verification
 
 ```bash
 npm run typecheck
 npm run lint
-npm test
+npm run test:unit
 npm run test:critical
 ```
