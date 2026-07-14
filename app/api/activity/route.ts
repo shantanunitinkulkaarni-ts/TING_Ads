@@ -32,10 +32,10 @@ export async function GET(request: NextRequest) {
   const access = await requireAgentAccess(lead.agent_id)
   if ('error' in access) return access.error
 
-  const { data, error } = await supabaseAdmin
-    .from('activity_log')
-    .select('*')
-    .eq('lead_id', leadId)
+   const { data, error } = await supabaseAdmin
+     .from('activity_log')
+     .select('*')
+     .eq('lead_id', leadId!)
     .order('created_at', { ascending: false })
     .limit(20)
 
