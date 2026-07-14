@@ -25,7 +25,7 @@ The architecture is clean, decoupled, and production-ready for primary paths. Ga
 | `ads_users` ✅, `campaigns` ✅, `jobs` ✅, `ads_leads` ✅, `financial_records` ✅, `error_logs` ✅ |
 | Supabase Auth | ✅ `getSupabase()` & `getSupabaseAdmin()` pattern | ✅ | JWT ready |
 | GLM 4.5 Flash / Z.ai | ✅ `/chat/route.ts` + `lib/llm.ts` | ✅ | Stub ready |
-| Vercel Cron | ✅ `vercel.json` | ⚠️ Gap | Cron interval daily instead of 4h |
+| Vercel Cron | ✅ `vercel.json` | ⚠️ CRITICAL | Hobby daily max cron → 24h Metrics latency → **SLA breach** |
 | Razorpay | ✅ `/bill/*` routes | ✅ | Ready |
 | WhatsApp (T3 gated) | ✅ `/whats/*` routes exist | ✅ | Paused decoupled |
 
@@ -125,8 +125,10 @@ The architecture is clean, decoupled, and production-ready for primary paths. Ga
 
 ### Vercel `${META_API_VERSION}`
 - ✅ cron endpoint `/cron/jobs` scheduled daily (`0 0 * * *`) via `vercel.json`
-- ❌ **Gap** Insights sync daily → spec promised every 4 hours → won’t snap within 24h gap → **br ⇒ align → MVP OK → will Th Logistic Execution priority**"
-- ✅ Secret Bearer protection → `"Authorization: Bearer ${CRON_SECRET}"` header OR query string fallback → safe
+- ❌ **CRITICAL GAP** Insights sync *daily* vs spec every 4h to realtime. Vercel Hobby max 1/day cron → min 24h latency → blind campaign performance → breach Agency SLA.
+  - Impact: User dashboard staled, ceased complains, churn.
+  - Action: Upgrade plan→Vercel Hobby Pro $8 USD/mo → 15-min cron → 24/day → compromet 3h refresh → budget retro Jan 2027 → ok.
+- ✅ Secret Bearer header → `Authorization: Bearer ${CRON_SECRET}` → safe → verified
 
 ### Insights Sync ✅
 - ✅ ad-hoc loop through `active` campaigns → `ads_users` `meta_access_token` → windows pairs → parallel safe
