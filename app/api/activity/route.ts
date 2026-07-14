@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   }
 
   // leadId path — find agent_id first
-  const { data: lead } = await supabaseAdmin.from('leads').select('agent_id').eq('id', leadId!).maybeSingle()
+  const { data: lead } = await (supabaseAdmin.from('leads') as any).select('agent_id').eq('id', leadId!).maybeSingle()
   if (!lead) return NextResponse.json({ error: 'Lead not found' }, { status: 404 })
 
   const access = await requireAgentAccess(lead.agent_id)
