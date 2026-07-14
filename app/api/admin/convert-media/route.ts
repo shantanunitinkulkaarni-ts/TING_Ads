@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     const agentId = body.agent_id ? String(body.agent_id) : ''
     const dry = body.dry === true
 
-    let q = supabaseAdmin.from('properties').select('id,agent_id,title,features,property_media')
+    let q = supabaseAdmin.from('properties').select('id,agent_id,title,features,property_media') as any
     if (propertyId) q = q.eq('id', propertyId)
     else if (agentId) q = q.eq('agent_id', agentId)
     const { data: properties, error } = await q
