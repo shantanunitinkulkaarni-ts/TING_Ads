@@ -1,0 +1,27 @@
+{
+    "name":  "ting-core-service",
+    "version":  "0.1.0",
+    "private":  true,
+    "scripts":  {
+                    "dev":  "next dev",
+                    "build":  "next build",
+                    "start":  "next start",
+                    "typecheck":  "tsc --noEmit",
+                    "test":  "tsx --test tests/**/*.test.ts"
+                },
+    "dependencies":  {
+                         "@supabase/supabase-js":  "^2.52.0",
+                         "bcryptjs":  "^3.0.2",
+                         "next":  "^15.4.1",
+                         "react":  "^19.1.0",
+                         "react-dom":  "^19.1.0",
+                         "zod":  "^4.0.5"
+                     },
+    "devDependencies":  {
+                            "@types/node":  "^22.16.4",
+                            "@types/react":  "^19.1.8",
+                            "@types/react-dom":  "^19.1.6",
+                            "tsx":  "^4.20.3",
+                            "typescript":  "^5.8.3"
+                        }
+}
