@@ -62,13 +62,13 @@ backend
 Build command:
 
 ```text
-pnpm build
+npm run build
 ```
 
 Install command:
 
 ```text
-pnpm install --frozen-lockfile
+npm install
 ```
 
 Output directory:
