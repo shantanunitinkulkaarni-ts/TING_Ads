@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import './globals.css'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://ads.convorian.in'
 const TITLE = 'TING Ads — Self-Serve Meta Ads for Indian SMBs'
@@ -47,7 +48,7 @@ const jsonLd = {
   operatingSystem: 'Web, WhatsApp',
   offers: {
     '@type': 'Offer',
-    price: '1499',
+    price: '1299',
     priceCurrency: 'INR',
     priceValidUntil: '2027-12-31',
     availability: 'https://schema.org/InStock',
@@ -67,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body style={{ margin: 0, padding: 0, fontFamily: "system-ui, -apple-system, sans-serif" }}>
+      <body style={{ margin: 0, padding: 0, fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>
         {children}
       </body>
     </html>

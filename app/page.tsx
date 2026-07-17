@@ -1,430 +1,292 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { getSupabase } from '@/lib/supabase'
-import LiveChatDemo from '@/components/LiveChatDemo'
 
 const G = {
-  dark: '#15161B',
-  text: '#15161B',
-  muted: '#6B6860',
-  border: '#E8E5DF',
-  green: '#4F46E5',
-  greenLight: '#EEF0FE',
-  gold: '#7C3AED',
-  blue: '#2563EB',
-  red: '#DC2626',
-  grad: 'linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)',
-  glow: '0 12px 32px rgba(79,70,229,0.35)',
-  glass: 'rgba(255,255,255,0.7)',
+  bg: '#0a0a0f',
+  surface: 'rgba(255,255,255,0.03)',
+  surfaceHover: 'rgba(255,255,255,0.06)',
+  border: 'rgba(255,255,255,0.06)',
+  borderHover: 'rgba(255,255,255,0.1)',
+  text: '#e8e6e3',
+  muted: 'rgba(232,230,227,0.5)',
+  mutedMore: 'rgba(232,230,227,0.3)',
+  primary: '#6366f1',
+  primaryLight: 'rgba(99,102,241,0.1)',
+  secondary: '#a855f7',
+  accent: '#06b6d4',
+  green: '#22c55e',
+  grad: 'linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #06b6d4 100%)',
+  glow: '0 0 40px rgba(99,102,241,0.15), 0 0 80px rgba(99,102,241,0.05)',
 }
 
-function Nav() {
-  const [menu, setMenu] = useState(false)
-  return (
-    <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(250,250,251,0.72)', borderBottom: `1px solid rgba(232,229,223,0.7)`, backdropFilter: 'blur(14px) saturate(140%)', WebkitBackdropFilter: 'blur(14px) saturate(140%)' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '14px 32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 8, background: `linear-gradient(135deg, ${G.green}, #4338CA)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: '#fff' }}>🏠</div>
-          <span style={{ fontSize: 16, fontWeight: 600, color: G.dark, letterSpacing: '-0.01em' }}>TING</span>
-        </div>
-        <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
-          {['Features', 'Pricing', 'For Agents'].map(item => (
-            <a key={item} href={`#${item.toLowerCase().replace(' ', '')}`} style={{ fontSize: 13, color: G.muted, textDecoration: 'none', fontWeight: 500, transition: 'color 0.2s' }}>
-              {item}
-            </a>
-          ))}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <a href="/login" style={{ fontSize: 13, color: G.dark, textDecoration: 'none', fontWeight: 600 }}>
-              Log in
-            </a>
-            <a href="/onboarding" style={{ padding: '8px 18px', borderRadius: 10, background: G.grad, color: '#fff', fontSize: 13, fontWeight: 600, textDecoration: 'none', cursor: 'pointer', boxShadow: '0 6px 16px rgba(79,70,229,0.30)' }}>
-              Get Started
-            </a>
-          </div>
-        </div>
-      </div>
-    </nav>
-  )
-}
+interface ChatMsg { role: 'user' | 'assistant'; content: string }
 
-function Hero() {
-  return (
-    <section style={{ background: 'linear-gradient(180deg, #F4F3FF 0%, #FAFAFB 60%)', position: 'relative', overflow: 'hidden', paddingTop: 60, paddingBottom: 80 }}>
-      <div style={{ position: 'absolute', width: 520, height: 520, background: 'radial-gradient(circle, rgba(79,70,229,0.18) 0%, transparent 70%)', top: -140, left: -120, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', width: 420, height: 420, background: 'radial-gradient(circle, rgba(124,58,237,0.16) 0%, transparent 70%)', bottom: -120, right: -80, pointerEvents: 'none' }} />
-
-      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '0 32px', position: 'relative', zIndex: 1, textAlign: 'center' }}>
-        <div style={{ display: 'inline-block', padding: '6px 14px', borderRadius: 20, background: G.greenLight, marginBottom: 20 }}>
-          <span style={{ fontSize: 11, color: G.green, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>✨ AI for Real Estate</span>
-        </div>
-
-        <h1 style={{ fontSize: 56, fontWeight: 700, lineHeight: 1.15, letterSpacing: '-0.02em', marginBottom: 20 }}>
-          <span style={{ color: G.dark }}>Turn Every Lead Into a </span>
-          <span style={{ background: G.grad, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Sale</span>
-        </h1>
-
-        <p style={{ fontSize: 18, color: G.muted, lineHeight: 1.6, maxWidth: 700, margin: '0 auto 32px', fontWeight: 400 }}>
-          TING is an AI sales engine built for real estate agents. Your bot answers leads 24/7, qualifies them, books site visits, and tracks ROI. Close deals on autopilot.
-        </p>
-
-        <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 32 }}>
-          <a href="/onboarding" style={{ padding: '14px 32px', borderRadius: 12, background: G.grad, color: '#fff', fontSize: 14, fontWeight: 600, textDecoration: 'none', cursor: 'pointer', border: 'none', boxShadow: G.glow }}>
-            Start Free
-          </a>
-          <a href="#how" style={{ padding: '14px 32px', borderRadius: 12, background: '#fff', border: `1px solid ${G.border}`, color: G.dark, fontSize: 14, fontWeight: 600, textDecoration: 'none', cursor: 'pointer' }}>
-            See How It Works
-          </a>
-        </div>
-
-        <div style={{ display: 'flex', gap: 24, justifyContent: 'center', flexWrap: 'wrap', fontSize: 13, color: G.muted, marginTop: 40 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 18 }}>⚡</span>
-            <span>Zero setup needed</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 18 }}>🤖</span>
-            <span>AI-powered replies</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 18 }}>📊</span>
-            <span>Real ROI tracking</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function LiveDemo() {
-  return (
-    <section style={{ paddingTop: 72, paddingBottom: 72, background: 'linear-gradient(160deg, #FAFAFB 0%, #F1EFFE 100%)', borderTop: `1px solid ${G.border}`, position: 'relative', overflow: 'hidden' }} id="demo">
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 32px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 56, alignItems: 'center' }}>
-        <div>
-          <div style={{ display: 'inline-block', padding: '6px 14px', borderRadius: 20, background: G.greenLight, marginBottom: 18 }}>
-            <span style={{ fontSize: 11, color: G.green, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Live demo</span>
-          </div>
-          <h2 style={{ fontSize: 38, fontWeight: 700, color: G.dark, letterSpacing: '-0.02em', marginBottom: 16, lineHeight: 1.15 }}>
-            Talk to the AI right now
-          </h2>
-          <p style={{ fontSize: 16, color: G.muted, lineHeight: 1.6, marginBottom: 24 }}>
-            This is the exact engine that will answer your leads. Try it — it responds in seconds, in your language, and qualifies like a real agent.
-          </p>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {[
-              ['🌐', 'Switch language — native Hindi, Marathi & English'],
-              ['💬', 'Ask about price, location, or availability — it qualifies in real time'],
-              ['🎯', 'Ask about price — experience the qualification flow'],
-            ].map(([icon, text]) => (
-              <li key={text} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: G.text }}>
-                <span style={{ fontSize: 18 }}>{icon}</span>{text}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <LiveChatDemo />
-      </div>
-    </section>
-  )
-}
-
-function Problem() {
-  const issues = [
-    { icon: '📱', title: 'Leads go unanswered', desc: 'By the time you reply, they\'ve already messaged 3 other agents' },
-    { icon: '⏰', title: 'Manual work kills profit', desc: 'Qualifying, nurturing, and scheduling takes 20+ hours/week' },
-    { icon: '🔄', title: 'No follow-up system', desc: 'Hot leads go cold. Nobody is nurturing them until you remember' },
-    { icon: '📉', title: 'Leads disappear', desc: 'You never know which leads could have closed or why they went silent' },
-  ]
-
-  return (
-    <section style={{ paddingTop: 80, paddingBottom: 80, background: '#fff' }}>
-      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '0 32px' }}>
-        <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontSize: 40, fontWeight: 700, color: G.dark, letterSpacing: '-0.02em', marginBottom: 16 }}>The Real Estate Agent's Problem</h2>
-          <p style={{ fontSize: 16, color: G.muted, maxWidth: 600, margin: '0 auto' }}>You get leads. You lose leads. You don't know why.</p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 24 }}>
-          {issues.map((issue, i) => (
-            <div key={i} style={{ padding: 28, borderRadius: 12, border: `1px solid ${G.border}`, background: '#FAFAFB' }}>
-              <div style={{ fontSize: 32, marginBottom: 12 }}>{issue.icon}</div>
-              <h3 style={{ fontSize: 16, fontWeight: 600, color: G.dark, marginBottom: 8 }}>{issue.title}</h3>
-              <p style={{ fontSize: 13, color: G.muted, lineHeight: 1.6 }}>{issue.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        <div style={{ marginTop: 40, padding: '24px 32px', borderRadius: 12, background: G.gold, color: '#fff', textAlign: 'center' }}>
-          <div style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>Result: You close 2-3 deals/month instead of 6-8</div>
-          <div style={{ fontSize: 13, opacity: 0.9 }}>Lost commission: ₹1.5-2.5L per month</div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Solution() {
-  const features = [
-    {
-      num: '1',
-      title: 'Instant AI Replies',
-      desc: 'Bot replies in <30 seconds. Always. Warmly. In Hindi or English.',
-      icon: '⚡'
-    },
-    {
-      num: '2',
-      title: 'Smart Qualification',
-      desc: 'Bot asks SPIN questions. Scores leads 1-10. No lazy responses.',
-      icon: '🎯'
-    },
-    {
-      num: '3',
-      title: 'Property Matching',
-      desc: 'Bot knows your listings. Suggests perfect matches automatically.',
-      icon: '🏡'
-    },
-    {
-      num: '4',
-      title: 'Site Visit Booking',
-      desc: 'Bot books appointments directly. No back-and-forth needed.',
-      icon: '📅'
-    },
-    {
-      num: '5',
-      title: 'Lead Nurturing',
-      desc: '23-hour keepalive means 40% lower message costs. Smart automation.',
-      icon: '🌱'
-    },
-    {
-      num: '6',
-      title: 'ROI Dashboard',
-      desc: 'See every lead→deal conversion. Track commission. Prove value.',
-      icon: '📊'
-    },
-  ]
-
-  return (
-    <section style={{ paddingTop: 80, paddingBottom: 80, background: '#FAFAFB' }} id="features">
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 32px' }}>
-        <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontSize: 40, fontWeight: 700, color: G.dark, letterSpacing: '-0.02em', marginBottom: 16 }}>How TING Works</h2>
-          <p style={{ fontSize: 16, color: G.muted, maxWidth: 600, margin: '0 auto' }}>A sales engine that works while you sleep</p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 32 }}>
-          {features.map((f) => (
-            <div key={f.num} style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ fontSize: 44, marginBottom: 16 }}>{f.icon}</div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: G.green, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8 }}>Feature {f.num}</div>
-              <h3 style={{ fontSize: 18, fontWeight: 600, color: G.dark, marginBottom: 12 }}>{f.title}</h3>
-              <p style={{ fontSize: 14, color: G.muted, lineHeight: 1.6, flex: 1 }}>{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Proof() {
-  return (
-    <section style={{ paddingTop: 80, paddingBottom: 80, background: '#fff' }}>
-      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '0 32px' }}>
-        <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontSize: 40, fontWeight: 700, color: G.dark, letterSpacing: '-0.02em', marginBottom: 16 }}>The Math That Matters</h2>
-          <p style={{ fontSize: 16, color: G.muted }}>Projected outcomes at scale</p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 }}>
-          {[
-            { metric: '3x more leads answered', sub: 'In first 24 hours' },
-            { metric: '47% faster qualification', sub: 'Bot vs manual process' },
-            { metric: '₹4.5L+ commissions/month', sub: 'At scale (200 clients)' },
-          ].map((item, i) => (
-            <div key={i} style={{ textAlign: 'center', padding: '24px 20px', borderRadius: 12, background: G.greenLight, borderLeft: `4px solid ${G.green}` }}>
-              <div style={{ fontSize: 28, fontWeight: 700, color: G.green, marginBottom: 8 }}>{item.metric}</div>
-              <div style={{ fontSize: 13, color: G.muted }}>{item.sub}</div>
-            </div>
-          ))}
-        </div>
-
-        <div style={{ marginTop: 60, padding: '40px', borderRadius: 12, background: '#15161B', color: '#fff' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 32, textAlign: 'center' }}>
-            <div>
-              <div style={{ fontSize: 32, fontWeight: 700, marginBottom: 8 }}>₹999</div>
-              <div style={{ fontSize: 13, opacity: 0.6 }}>Your monthly cost</div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ fontSize: 32 }}>→</div>
-            </div>
-            <div>
-              <div style={{ fontSize: 32, fontWeight: 700, color: G.green, marginBottom: 8 }}>₹1.125L average</div>
-              <div style={{ fontSize: 13, opacity: 0.6 }}>Commission from 1 closed deal</div>
-            </div>
-          </div>
-          <div style={{ marginTop: 28, fontSize: 18, fontWeight: 600, textAlign: 'center', color: G.gold }}>
-            That's 112x ROI on your first deal alone.
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Pricing() {
+export default function HomePage() {
   const router = useRouter()
-  return (
-    <section style={{ paddingTop: 80, paddingBottom: 80, background: '#FAFAFB' }} id="pricing">
-      <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 32px' }}>
-        <div style={{ textAlign: 'center', marginBottom: 60 }}>
-          <h2 style={{ fontSize: 40, fontWeight: 700, color: G.dark, letterSpacing: '-0.02em', marginBottom: 16 }}>Simple Pricing. No Surprises.</h2>
-          <p style={{ fontSize: 16, color: G.muted }}>5,000 messages/month included. Add more anytime.</p>
-        </div>
+  const [session, setSession] = useState<any>(null)
+  const [userId, setUserId] = useState<string | null>(null)
+  const [checking, setChecking] = useState(true)
+  const [messages, setMessages] = useState<ChatMsg[]>([])
+  const [input, setInput] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [started, setStarted] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [draft, setDraft] = useState<any>({})
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [showMobileSidebar, setShowMobileSidebar] = useState(false)
+  const bottomRef = useRef<HTMLDivElement>(null)
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
-          {[
-            {
-              name: 'Monthly',
-              price: '₹999',
-              period: '/month',
-              desc: 'Pay as you go',
-              features: ['5,000 messages/month', 'Unlimited leads', 'AI bot (24/7)', 'Site visit booking', 'ROI dashboard', 'Priority support']
-            },
-            {
-              name: 'Annual',
-              price: '₹799',
-              period: '/month (₹9,588/year)',
-              desc: 'Best value',
-              highlight: true,
-              features: ['5,000 messages/month', 'Unlimited leads', 'AI bot (24/7)', 'Site visit booking', 'ROI dashboard', 'Priority support', '✨ Early access to new features']
-            }
-          ].map((plan, i) => (
-            <div key={i} style={{ padding: 32, borderRadius: 16, border: plan.highlight ? `2px solid ${G.green}` : `1px solid ${G.border}`, background: plan.highlight ? G.greenLight : '#fff', position: 'relative' }}>
-              {plan.highlight && <div style={{ position: 'absolute', top: -12, left: 20, padding: '4px 12px', borderRadius: 20, background: G.green, color: '#fff', fontSize: 11, fontWeight: 600 }}>MOST POPULAR</div>}
-              <h3 style={{ fontSize: 18, fontWeight: 600, color: G.dark, marginBottom: 4 }}>{plan.name}</h3>
-              <div style={{ fontSize: 13, color: G.muted, marginBottom: 16 }}>{plan.desc}</div>
-              <div style={{ fontSize: 36, fontWeight: 700, color: G.dark, marginBottom: 2 }}>{plan.price}</div>
-              <div style={{ fontSize: 12, color: G.muted, marginBottom: 24 }}>{plan.period}</div>
-              <button onClick={() => router.push('/onboarding')} style={{ width: '100%', padding: '12px 24px', borderRadius: 12, background: plan.highlight ? G.green : '#fff', color: plan.highlight ? '#fff' : G.dark, border: plan.highlight ? 'none' : `1px solid ${G.border}`, fontSize: 14, fontWeight: 600, cursor: 'pointer', marginBottom: 24 }}>
-                Start Free
-              </button>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {plan.features.map((f, j) => (
-                  <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: G.text }}>
-                    <span style={{ fontSize: 16 }}>✓</span>
-                    <span>{f}</span>
-                  </div>
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+
+  useEffect(() => {
+    const check = async () => {
+      const supabase = getSupabase()
+      const { data: { session: s } } = await supabase.auth.getSession()
+      setSession(s)
+      if (s?.user) setUserId(s.user.id)
+      setChecking(false)
+    }
+    check()
+  }, [])
+
+  async function startChat() {
+    if (!userId) { router.push('/signup'); return }
+    setLoading(true)
+    try {
+      const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, isStart: true }) })
+      const data = await res.json()
+      setMessages([{ role: 'assistant', content: data.message }])
+      setDraft(data.draft)
+      setReady(data.ready)
+      setStarted(true)
+    } catch { setMessages([{ role: 'assistant', content: 'Something went wrong. Please try again.' }]) }
+    finally { setLoading(false) }
+  }
+
+  async function sendMessage(message: string) {
+    if (!message.trim() || loading || !userId) return
+    setMessages(prev => [...prev, { role: 'user', content: message }])
+    setInput(''); setLoading(true)
+    try {
+      const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, message }) })
+      const data = await res.json()
+      setMessages(prev => [...prev, { role: 'assistant', content: data.message }])
+      setDraft(data.draft)
+      setReady(data.ready)
+    } catch { setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I couldn\'t process that.' }]) }
+    finally { setLoading(false) }
+  }
+
+  async function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (started) sendMessage(input); else startChat() }
+  }
+
+  if (checking) return null
+
+  if (!userId) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: G.bg }}>
+        <nav style={{ borderBottom: `1px solid ${G.border}`, padding: '14px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(10,10,15,0.72)', backdropFilter: 'blur(14px) saturate(140%)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 26, height: 26, borderRadius: 7, background: G.grad, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: '#fff', fontWeight: 700 }}>T</div>
+            <span style={{ fontSize: 14, fontWeight: 600, color: G.text }}>TING</span>
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button onClick={() => router.push('/login')} style={{ padding: '7px 16px', borderRadius: 7, border: `1px solid ${G.border}`, background: 'transparent', color: G.text, fontSize: 12, fontWeight: 500, cursor: 'pointer', transition: 'all 0.2s' }}
+              onMouseEnter={e => { e.currentTarget.style.background = G.surfaceHover }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
+            >Log in</button>
+            <button onClick={() => router.push('/signup')} style={{ padding: '7px 16px', borderRadius: 7, border: 'none', background: G.grad, color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
+              onMouseEnter={e => { e.currentTarget.style.boxShadow = G.glow }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow = 'none' }}
+            >Sign up</button>
+          </div>
+        </nav>
+
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+          <div style={{ textAlign: 'center', maxWidth: 520 }}>
+            <div style={{ fontSize: 64, marginBottom: 20 }}>💬</div>
+            <h1 style={{ fontSize: 36, fontWeight: 700, color: G.text, letterSpacing: '-0.02em', margin: '0 0 10px 0', lineHeight: 1.2 }}>
+              Your AI for <span style={{ background: G.grad, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Meta Ads</span>
+            </h1>
+            <p style={{ fontSize: 15, color: G.muted, lineHeight: 1.6, margin: '0 0 32px 0' }}>
+              Describe your business and what you want to promote. TING builds a complete Facebook &amp; Instagram campaign in minutes.
+            </p>
+            <button onClick={() => router.push('/signup')} style={{ padding: '14px 32px', borderRadius: 10, border: 'none', background: G.grad, color: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
+              onMouseEnter={e => { e.currentTarget.style.boxShadow = G.glow }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow = 'none' }}
+            >Get Started — Free Trial</button>
+            <div style={{ marginTop: 40, display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+              {['🤖 AI-guided creation', '📊 Campaign dashboard', '🔒 You approve before publish'].map((t, i) => (
+                <span key={i} style={{ padding: '6px 12px', borderRadius: 6, background: G.surface, border: `1px solid ${G.border}`, fontSize: 11, color: G.muted }}>{t}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div style={{ height: '100vh', display: 'flex', background: G.bg, overflow: 'hidden' }}>
+      {/* Sidebar */}
+      {sidebarOpen && (
+        <aside style={{ width: 260, borderRight: `1px solid ${G.border}`, display: 'flex', flexDirection: 'column', flexShrink: 0, background: '#06060a' }}>
+          <div style={{ padding: '16px', borderBottom: `1px solid ${G.border}` }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+              <div style={{ width: 24, height: 24, borderRadius: 6, background: G.grad, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: '#fff', fontWeight: 700 }}>T</div>
+              <span style={{ fontSize: 13, fontWeight: 600, color: G.text }}>TING</span>
+            </div>
+            <button onClick={startChat} disabled={loading} style={{
+              width: '100%', padding: '9px 0', borderRadius: 8, border: `1px solid ${G.border}`,
+              background: 'transparent', color: G.text, fontSize: 12, fontWeight: 500, cursor: 'pointer',
+              transition: 'all 0.2s'
+            }}
+              onMouseEnter={e => { e.currentTarget.style.background = G.surfaceHover }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
+            >+ New conversation</button>
+          </div>
+          <div style={{ flex: 1, padding: 12, overflowY: 'auto' }}>
+            {started && messages.length > 0 && (
+              <div style={{ padding: '10px 12px', borderRadius: 8, background: G.surface, border: `1px solid ${G.border}`, fontSize: 12, color: G.muted }}>
+                Current conversation
+              </div>
+            )}
+            {!started && (
+              <div style={{ padding: '10px 12px', fontSize: 12, color: G.mutedMore, textAlign: 'center' }}>
+                Start a conversation to see it here
+              </div>
+            )}
+          </div>
+          <div style={{ padding: '12px', borderTop: `1px solid ${G.border}`, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 12, color: G.muted, flex: 1 }}>{session?.user?.email || 'User'}</span>
+            <button onClick={() => router.push('/dashboard')} style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'transparent', color: G.mutedMore, fontSize: 16, cursor: 'pointer' }} title="Dashboard">◈</button>
+            <button onClick={() => { getSupabase().auth.signOut(); setUserId(null) }} style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'transparent', color: G.mutedMore, fontSize: 12, cursor: 'pointer' }} title="Logout">⏻</button>
+          </div>
+        </aside>
+      )}
+
+      {/* Main chat area */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {/* Top bar */}
+        <header style={{ borderBottom: `1px solid ${G.border}`, padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(10,10,15,0.8)', backdropFilter: 'blur(14px) saturate(140%)' }}>
+          <button onClick={() => setSidebarOpen(!sidebarOpen)} style={{ padding: '4px 6px', borderRadius: 4, border: 'none', background: 'transparent', color: G.muted, fontSize: 18, cursor: 'pointer', lineHeight: 1 }}>☰</button>
+          <span style={{ fontSize: 12, color: G.mutedMore, fontWeight: 500 }}>{started ? (draft?.name || 'New Campaign') : 'TING AI'}</span>
+          <div style={{ flex: 1 }} />
+          {ready && (
+            <button onClick={() => router.push('/dashboard')} style={{ padding: '6px 14px', borderRadius: 6, border: 'none', background: G.grad, color: '#fff', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
+              Review in Dashboard
+            </button>
+          )}
+        </header>
+
+        {/* Messages */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '0' }}>
+          {!started ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', padding: 24, textAlign: 'center' }}>
+              <div style={{ width: 48, height: 48, borderRadius: 14, background: G.primaryLight, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, marginBottom: 16 }}>💬</div>
+              <h2 style={{ fontSize: 20, fontWeight: 600, color: G.text, margin: '0 0 8px 0', letterSpacing: '-0.01em' }}>What do you want to promote?</h2>
+              <p style={{ fontSize: 13, color: G.muted, maxWidth: 400, lineHeight: 1.6, margin: '0 0 24px 0' }}>
+                Tell TING about your business, budget, and audience. I'll guide you step by step to create a complete Meta ad campaign.
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 400 }}>
+                {[
+                  'I run a salon in Pune. Want more clients for bridal makeup.',
+                  'I have a coaching class for CA students in Mumbai.',
+                  'I own a restaurant in Bangalore. Want to promote weekend brunch.',
+                ].map((suggestion, i) => (
+                  <button key={i} onClick={() => { startChat(); setTimeout(() => sendMessage(suggestion), 500) }} style={{
+                    padding: '12px 16px', borderRadius: 10, border: `1px solid ${G.border}`,
+                    background: G.surface, color: G.muted, fontSize: 12, cursor: 'pointer', textAlign: 'left',
+                    lineHeight: 1.5, transition: 'all 0.2s'
+                  }}
+                    onMouseEnter={e => { e.currentTarget.style.background = G.surfaceHover; e.currentTarget.style.borderColor = G.borderHover }}
+                    onMouseLeave={e => { e.currentTarget.style.background = G.surface; e.currentTarget.style.borderColor = G.border }}
+                  >{suggestion}</button>
                 ))}
               </div>
             </div>
-          ))}
-        </div>
-
-        <div style={{ marginTop: 40, padding: '20px 24px', borderRadius: 12, background: '#fff', border: `1px solid ${G.border}`, textAlign: 'center', fontSize: 13, color: G.muted }}>
-          💰 Extra messages? Add ₹99 for +1K, ₹249 for +3K, ₹399 for +5K. Billed when used.
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function CTA() {
-  const router = useRouter()
-  return (
-    <section style={{ paddingTop: 80, paddingBottom: 80, background: 'linear-gradient(135deg, #15161B 0%, #2A2550 100%)', position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', width: 460, height: 460, background: `radial-gradient(circle, rgba(124,58,237,0.28) 0%, transparent 70%)`, top: -120, right: -120 }} />
-      <div style={{ position: 'absolute', width: 360, height: 360, background: `radial-gradient(circle, rgba(79,70,229,0.22) 0%, transparent 70%)`, bottom: -120, left: -80 }} />
-
-      <div style={{ maxWidth: 700, margin: '0 auto', padding: '0 32px', position: 'relative', zIndex: 1, textAlign: 'center' }}>
-        <h2 style={{ fontSize: 42, fontWeight: 700, color: '#fff', letterSpacing: '-0.02em', marginBottom: 20, lineHeight: 1.2 }}>
-          Your first deal pays for a year of TING
-        </h2>
-        <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.6)', marginBottom: 32, lineHeight: 1.6 }}>
-          Stop losing leads to time delays. Start closing deals on autopilot — 24/7, even while you sleep.
-        </p>
-
-        <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => router.push('/onboarding')} style={{ padding: '14px 32px', borderRadius: 12, background: G.grad, color: '#fff', fontSize: 14, fontWeight: 600, border: 'none', cursor: 'pointer', boxShadow: G.glow }}>
-            Start Free — No Card
-          </button>
-          {process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP && (
-            <a href={`https://wa.me/${process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP.replace(/\D/g, '')}?text=Hi%20TING!%20I%20want%20to%20schedule%20a%20demo`} target="_blank" style={{ padding: '14px 32px', borderRadius: 12, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', fontSize: 14, fontWeight: 600, textDecoration: 'none', cursor: 'pointer' }}>
-              Chat on WhatsApp
-            </a>
+          ) : (
+            <div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {ready && (
+                <div style={{ padding: '12px 16px', borderRadius: 8, background: 'rgba(34,197,94,0.06)', border: `1px solid rgba(34,197,94,0.12)`, color: G.green, fontSize: 12, fontWeight: 500, textAlign: 'center' }}>
+                  ✅ Campaign draft ready! Go to Dashboard to review and publish.
+                </div>
+              )}
+              {messages.map((msg, i) => (
+                <div key={i} style={{
+                  display: 'flex', gap: 12,
+                  alignItems: 'flex-start',
+                  flexDirection: msg.role === 'user' ? 'row-reverse' : 'row',
+                }}>
+                  <div style={{
+                    width: 28, height: 28, borderRadius: 7, flexShrink: 0,
+                    background: msg.role === 'user' ? G.grad : G.surface,
+                    border: msg.role === 'assistant' ? `1px solid ${G.border}` : 'none',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 12, color: msg.role === 'user' ? '#fff' : G.text
+                  }}>
+                    {msg.role === 'user' ? 'U' : 'T'}
+                  </div>
+                  <div style={{
+                    padding: '12px 16px', borderRadius: 12,
+                    background: msg.role === 'user' ? 'rgba(99,102,241,0.1)' : G.surface,
+                    border: msg.role === 'assistant' ? `1px solid ${G.border}` : 'none',
+                    color: G.text, fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap',
+                    maxWidth: '85%',
+                  }}>
+                    {msg.content}
+                  </div>
+                </div>
+              ))}
+              {loading && (
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 7, background: G.surface, border: `1px solid ${G.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: G.text }}>T</div>
+                  <div style={{ padding: '12px 16px', borderRadius: 12, background: G.surface, border: `1px solid ${G.border}`, color: G.muted, fontSize: 13, display: 'flex', gap: 4 }}>
+                    <span style={{ animation: 'pulse 1.4s infinite' }}>●</span>
+                    <span style={{ animation: 'pulse 1.4s infinite 0.2s' }}>●</span>
+                    <span style={{ animation: 'pulse 1.4s infinite 0.4s' }}>●</span>
+                  </div>
+                </div>
+              )}
+              <div ref={bottomRef} />
+            </div>
           )}
         </div>
 
-        <div style={{ marginTop: 32, display: 'flex', justifyContent: 'center', gap: 28, flexWrap: 'wrap', fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>
-          <div>✓ Free plan — start in minutes</div>
-          <div>✓ No credit card required</div>
-          <div>✓ Cancel anytime</div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Footer() {
-  return (
-    <footer style={{ padding: '40px 32px', borderTop: `1px solid ${G.border}`, background: '#fff' }}>
-      <div style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 24 }}>
-        <div style={{ maxWidth: 360 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <div style={{ width: 26, height: 26, borderRadius: 8, background: G.grad, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: '#fff' }}>🏠</div>
-            <span style={{ fontSize: 15, fontWeight: 700, color: G.dark }}>TING</span>
+        {/* Input area */}
+        <div style={{ borderTop: `1px solid ${G.border}`, padding: '16px 20px', background: 'rgba(10,10,15,0.8)' }}>
+          <div style={{ maxWidth: 720, margin: '0 auto', display: 'flex', gap: 8 }}>
+            <input type="text" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown}
+              placeholder={started ? 'Describe what you want to promote...' : 'Describe your campaign goal...'}
+              disabled={loading}
+              style={{
+                flex: 1, padding: '12px 16px', borderRadius: 10, border: `1px solid ${G.border}`,
+                background: G.surface, color: G.text, fontSize: 13, fontFamily: 'inherit',
+                outline: 'none', transition: 'all 0.2s'
+              }}
+              onFocus={e => { e.currentTarget.style.borderColor = G.primary }}
+              onBlur={e => { e.currentTarget.style.borderColor = G.border }}
+            />
+            <button onClick={() => started ? sendMessage(input) : startChat()}
+              disabled={loading || (!started ? false : !input.trim())}
+              style={{
+                padding: '12px 20px', borderRadius: 10, border: 'none', cursor: loading ? 'not-allowed' : 'pointer',
+                background: (loading || (started && !input.trim())) ? G.border : G.grad,
+                color: '#fff', fontSize: 13, fontWeight: 600, transition: 'all 0.2s', whiteSpace: 'nowrap',
+              }}
+              onMouseEnter={e => { if (!loading) e.currentTarget.style.boxShadow = G.glow }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow = 'none' }}
+            >{loading ? '...' : started ? 'Send' : 'Start'}</button>
           </div>
-          <p style={{ fontSize: 13, color: G.muted, lineHeight: 1.6, margin: 0 }}>
-            AI-powered WhatsApp automation that helps real estate agents in India answer, qualify, and convert leads 24/7.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 48, flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: G.dark, marginBottom: 10 }}>Legal</div>
-            <a href="/privacy-policy" style={{ display: 'block', fontSize: 13, color: G.muted, textDecoration: 'none', marginBottom: 8 }}>Privacy Policy</a>
-            <a href="/terms-of-service" style={{ display: 'block', fontSize: 13, color: G.muted, textDecoration: 'none', marginBottom: 8 }}>Terms of Service</a>
-            <a href="/refund-policy" style={{ display: 'block', fontSize: 13, color: G.muted, textDecoration: 'none' }}>Refund Policy</a>
-          </div>
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: G.dark, marginBottom: 10 }}>Contact</div>
-            <a href="/help" style={{ display: 'block', fontSize: 13, color: G.muted, textDecoration: 'none', marginBottom: 8 }}>Help & FAQ</a>
-            <a href="mailto:support@convorian.in" style={{ display: 'block', fontSize: 13, color: G.muted, textDecoration: 'none', marginBottom: 8 }}>support@convorian.in</a>
-            <span style={{ display: 'block', fontSize: 13, color: G.muted }}>Pune, Maharashtra, India</span>
+          <div style={{ maxWidth: 720, margin: '8px auto 0', textAlign: 'center', fontSize: 10, color: G.mutedMore }}>
+            TING creates campaign drafts. You review and approve before anything goes live.
           </div>
         </div>
       </div>
-      <div style={{ maxWidth: 1000, margin: '28px auto 0', paddingTop: 20, borderTop: `1px solid ${G.border}`, fontSize: 12, color: G.muted, textAlign: 'center' }}>
-        © {new Date().getFullYear()} Convorian. TING is a product of Convorian. · convorian.in
-      </div>
-    </footer>
-  )
-}
-
-export default function LandingPage() {
-  const router = useRouter()
-  
-  useEffect(() => {
-    const checkSession = async () => {
-      const supabase = getSupabase()
-      const { data: { session } } = await supabase.auth.getSession()
-      if (session) {
-        router.push('/dashboard')
-      }
-    }
-    checkSession()
-  }, [router])
-
-  return (
-    <div style={{ background: '#fff' }}>
-      <Nav />
-      <Hero />
-      <LiveDemo />
-      <Problem />
-      <Solution />
-      <Proof />
-      <Pricing />
-      <CTA />
-      <Footer />
     </div>
   )
 }

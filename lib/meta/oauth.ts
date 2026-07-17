@@ -8,11 +8,9 @@ const META_STATE_TTL_MS = 10 * 60 * 1000
 
 const META_SCOPES = [
   'ads_management',
-  'pages_manage_posts',
+  'ads_read',
   'pages_read_engagement',
   'business_management',
-  'instagram_basic',
-  'whatsapp_business_management'
 ].join(',')
 
 export interface MetaTokenResponse {

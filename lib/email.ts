@@ -135,12 +135,12 @@ function layout(opts: { preheader?: string; body: string }): string {
         <!-- Footer -->
         <tr><td style="padding:22px 32px;border-top:1px solid ${THEME.border};font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
           <p style="margin:0 0 6px;color:${THEME.sub};font-size:13px;line-height:1.5;">
-            <strong style="color:${THEME.ink};">TING</strong> — your AI WhatsApp assistant for real estate.
+            <strong style="color:${THEME.ink};">TING Ads</strong> — AI-powered Meta ads for Indian SMBs.
           </p>
           <p style="margin:0;color:${THEME.faint};font-size:12px;line-height:1.5;">
             <a href="${APP_URL}" style="color:${THEME.accent};text-decoration:none;">ads.convorian.in</a>
             &nbsp;·&nbsp; Questions? Reply to this email.
-            <br/>You're receiving this because you have a TING account.
+            <br/>You're receiving this because you have a TING Ads account.
           </p>
         </td></tr>
       </table>
@@ -161,19 +161,37 @@ const SUPPORT = 'support@convorian.in'
 const firstName = (name?: string) => (name ? name.split(' ')[0] : 'there')
 
 export async function sendWelcomeEmail(to: string, name?: string) {
-  const hi = name ? `Welcome, ${firstName(name)} 👋` : 'Welcome to TING 👋'
+  const hi = name ? `Welcome, ${firstName(name)} 👋` : 'Welcome to TING Ads 👋'
   return sendEmail({
     to,
-    subject: 'Welcome to TING — let’s set up your AI assistant',
+    subject: 'Welcome to TING Ads — run Meta ads without an agency',
     replyTo: SUPPORT,
     html: layout({
-      preheader: 'Your AI WhatsApp assistant is ready. Add your first lead in 2 minutes.',
+      preheader: 'Connect your Meta account and create your first campaign in minutes.',
       body: `
         ${h1(hi)}
-        ${p('Your account is live. TING’s AI now works 24/7 — answering leads, qualifying them, and booking site visits on WhatsApp, even while you sleep.')}
-        ${infoBox('<strong>Fastest path to value:</strong> add one real lead and watch the assistant strike up the conversation. That’s the “aha” moment.')}
-        ${button('Add your first lead', `${APP_URL}/dashboard`)}
-        ${p('Need a hand getting started? Just reply — a real person reads every message.')}
+        ${p('Your TING Ads account is live. Connect your Meta (Facebook/Instagram) business account and the AI will guide you through creating your first ad campaign — no experience needed.')}
+        ${infoBox('<strong>Get started:</strong> connect your Meta account, then tell TING what you want to promote. The AI does the rest.')}
+        ${button('Go to Dashboard', `${APP_URL}/dashboard`)}
+        ${p('Need help? Just reply — a real person reads every message.')}
+      `,
+    }),
+  })
+}
+
+export async function sendNewLeadAlert(to: string, name: string | undefined, businessName: string, campaignName: string) {
+  return sendEmail({
+    to,
+    subject: `New lead from your campaign "${campaignName}"`,
+    replyTo: SUPPORT,
+    html: layout({
+      preheader: `A new lead came in from your Meta ad campaign.`,
+      body: `
+        ${h1('New Lead Received 🎯')}
+        ${p(`You got a new lead${name ? ` from <strong>${name}</strong>` : ''} on your campaign <strong>${campaignName}</strong>.`)}
+        ${p(`Your ${businessName} campaign is working — someone is interested! Check your dashboard to see the full details.`)}
+        ${button('View Lead', `${APP_URL}/dashboard?tab=leads`)}
+        ${p('More leads coming your way as your ad runs.')}
       `,
     }),
   })

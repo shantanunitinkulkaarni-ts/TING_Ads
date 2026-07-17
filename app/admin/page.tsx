@@ -186,7 +186,7 @@ export default function AdminDashboard() {
     try {
       const res = await fetch('/api/admin/ops', { cache: 'no-store' })
       if (res.status === 401) { router.push('/login'); return }
-      if (res.status === 403) { router.push('/dashboard'); return }
+      if (res.status === 403) { router.push('/'); return }
       const json = await res.json()
       if (!res.ok) throw new Error(json.error || 'Could not load admin operations')
       setData(json)
@@ -234,7 +234,7 @@ export default function AdminDashboard() {
     if (!confirm(`View ${agencyName || 'this agency'}'s dashboard as them? You can exit back to admin anytime.`)) return
     localStorage.setItem('convorian_impersonate_agent_id', agencyId)
     localStorage.setItem('convorian_impersonate_agent_name', agencyName || '')
-    router.push('/dashboard')
+    router.push('/')
   }
 
   const summary = data?.summary

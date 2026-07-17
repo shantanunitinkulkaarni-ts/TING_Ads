@@ -35,7 +35,7 @@ export default function ResetPasswordPage() {
       const { error } = await supabase.auth.updateUser({ password })
       if (error) throw error
       setStatus('done')
-      setTimeout(() => router.push('/dashboard'), 1500)
+      setTimeout(() => router.push('/'), 1500)
     } catch (err: any) {
       setError(err.message || 'Could not update password')
       setStatus('idle')

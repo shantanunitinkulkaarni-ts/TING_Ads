@@ -1,16 +1,18 @@
 import Razorpay from 'razorpay'
 import { getSupabaseAdmin } from '@/lib/supabase'
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!
-})
+function getRazorpay(): Razorpay {
+  return new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID!,
+    key_secret: process.env.RAZORPAY_KEY_SECRET!
+  })
+}
 
 const SUBSCRIPTION_AMOUNT = 149900
 const SUBSCRIPTION_CURRENCY = 'INR'
 
 export async function createOrder(userId: string): Promise<{ orderId: string; amount: number }> {
-  const order = await razorpay.orders.create({
+  const order = await getRazorpay().orders.create({
     amount: SUBSCRIPTION_AMOUNT,
     currency: SUBSCRIPTION_CURRENCY,
     receipt: `sub_${userId}_${Date.now()}`,
@@ -68,7 +70,7 @@ export async function verifyPayment(
     return false
   }
   
-  const payment = await razorpay.payments.fetch(paymentId)
+  const payment = await getRazorpay().payments.fetch(paymentId)
   
   if (payment.status !== 'captured') {
     return false

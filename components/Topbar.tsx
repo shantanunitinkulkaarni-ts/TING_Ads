@@ -13,7 +13,10 @@ const titles: Record<Screen, string> = {
   analytics: 'ROI Dashboard',
   knowledge_gaps: 'Train Your Bot',
   balance: 'Billing & Credits',
-  settings: 'Settings'
+  settings: 'Settings',
+  create: 'Create Campaign',
+  campaigns: 'Campaigns',
+  roi: 'ROI'
 }
 
 export default function Topbar({ screen, agentId, isSuperadmin = false, onNavigate, onMenuClick }: { screen: Screen, agentId?: string, isSuperadmin?: boolean, onNavigate?: (s: Screen) => void, onMenuClick?: () => void }) {
