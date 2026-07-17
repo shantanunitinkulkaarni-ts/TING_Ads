@@ -56,7 +56,7 @@ export default function HomePage() {
     if (!userId) { router.push('/signup'); return }
     setLoading(true)
     try {
-      const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, isStart: true }) })
+      const res = await fetch('/api/chat', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, isStart: true }) })
       const data = await res.json()
       setMessages([{ role: 'assistant', content: data.message }])
       setDraft(data.draft)
@@ -71,7 +71,7 @@ export default function HomePage() {
     setMessages(prev => [...prev, { role: 'user', content: message }])
     setInput(''); setLoading(true)
     try {
-      const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, message }) })
+      const res = await fetch('/api/chat', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, message }) })
       const data = await res.json()
       setMessages(prev => [...prev, { role: 'assistant', content: data.message }])
       setDraft(data.draft)
@@ -149,21 +149,75 @@ export default function HomePage() {
               onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
             >+ New conversation</button>
           </div>
-          <div style={{ flex: 1, padding: 12, overflowY: 'auto' }}>
+          <div style={{ flex: 1, padding: '12px 8px', overflowY: 'auto' }}>
+            {/* Navigation tabs - AI Chat is default/active */}
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <button onClick={() => router.push('/')} style={{
+                display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 8,
+                border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                color: '#fff', background: G.primaryLight, transition: 'all 0.2s',
+              }} title="AI Chat (default)">
+                <span style={{ fontSize: 16 }}>💬</span>
+                <span>AI Chat</span>
+              </button>
+              <button onClick={() => router.push('/dashboard')} style={{
+                display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 8,
+                border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 400,
+                color: G.muted, background: 'transparent', transition: 'all 0.2s',
+              }}
+                onMouseEnter={e => { e.currentTarget.style.background = G.surfaceHover; e.currentTarget.style.color = G.text }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = G.muted }}
+              >
+                <span style={{ fontSize: 16 }}>◈</span>
+                <span>Overview</span>
+              </button>
+              <button onClick={() => router.push('/dashboard?tab=create')} style={{
+                display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 8,
+                border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 400,
+                color: G.muted, background: 'transparent', transition: 'all 0.2s',
+              }}
+                onMouseEnter={e => { e.currentTarget.style.background = G.surfaceHover; e.currentTarget.style.color = G.text }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = G.muted }}
+              >
+                <span style={{ fontSize: 16 }}>+</span>
+                <span>Create Campaign</span>
+              </button>
+              <button onClick={() => router.push('/dashboard?tab=campaigns')} style={{
+                display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 8,
+                border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 400,
+                color: G.muted, background: 'transparent', transition: 'all 0.2s',
+              }}
+                onMouseEnter={e => { e.currentTarget.style.background = G.surfaceHover; e.currentTarget.style.color = G.text }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = G.muted }}
+              >
+                <span style={{ fontSize: 16 }}>≡</span>
+                <span>Campaigns</span>
+              </button>
+              <button onClick={() => router.push('/dashboard?tab=leads')} style={{
+                display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 8,
+                border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 400,
+                color: G.muted, background: 'transparent', transition: 'all 0.2s',
+              }}
+                onMouseEnter={e => { e.currentTarget.style.background = G.surfaceHover; e.currentTarget.style.color = G.text }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = G.muted }}
+              >
+                <span style={{ fontSize: 16 }}>⚇</span>
+                <span>Leads</span>
+              </button>
+            </nav>
             {started && messages.length > 0 && (
-              <div style={{ padding: '10px 12px', borderRadius: 8, background: G.surface, border: `1px solid ${G.border}`, fontSize: 12, color: G.muted }}>
+              <div style={{ marginTop: 20, padding: '10px 12px', borderRadius: 8, background: G.surface, border: `1px solid ${G.border}`, fontSize: 12, color: G.muted }}>
                 Current conversation
               </div>
             )}
             {!started && (
-              <div style={{ padding: '10px 12px', fontSize: 12, color: G.mutedMore, textAlign: 'center' }}>
+              <div style={{ marginTop: 20, padding: '10px 12px', fontSize: 12, color: G.mutedMore, textAlign: 'center' }}>
                 Start a conversation to see it here
               </div>
             )}
           </div>
           <div style={{ padding: '12px', borderTop: `1px solid ${G.border}`, display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 12, color: G.muted, flex: 1 }}>{session?.user?.email || 'User'}</span>
-            <button onClick={() => router.push('/dashboard')} style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'transparent', color: G.mutedMore, fontSize: 16, cursor: 'pointer' }} title="Dashboard">◈</button>
             <button onClick={() => { getSupabase().auth.signOut(); setUserId(null) }} style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'transparent', color: G.mutedMore, fontSize: 12, cursor: 'pointer' }} title="Logout">⏻</button>
           </div>
         </aside>

@@ -62,6 +62,10 @@ export default function DashboardPage() {
       const path = window.location.pathname
       window.history.replaceState(null, '', path)
     }
+    const tab = params.get('tab')
+    if (tab && ['overview', 'create', 'campaigns', 'leads'].includes(tab)) {
+      setActiveTab(tab as Tab)
+    }
   }, [])
 
   const loadDashboard = useCallback(async () => {
